@@ -4,6 +4,9 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 import {
     profileFormSchema,
@@ -13,6 +16,7 @@ import {
 import { FormField } from "@/components/ui/form-field";
 import { DynamicListField } from "@/components/ui/dynamic-list-field";
 import { Suspense } from "react";
+import { Profile } from "@/types/profile";
 
 const inputClasses =
     "w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none transition-colors placeholder:text-zinc-400 focus:border-zinc-200 focus:ring-2 focus:ring-zinc-100";
@@ -39,22 +43,33 @@ const defaultValues: ProfileFormValues = {
 
 export function ProfileForm() {
     const router = useRouter();
+    const [submitError, setSubmitError] = useState<string | null>(null);
 
     const {
         register,
         control,
         handleSubmit,
-        formState: { errors, isSubmitting },
+        reset,
+        formState: { errors, isSubmitting, isValid },
     } = useForm<ProfileFormValues>({
         resolver: zodResolver(profileFormSchema),
         defaultValues,
         mode: "onChange",
     });
 
-    // register: connects regular HTML input to RHF, returns properties such as name, onChange, onBlur and ref
+    const pathname = usePathname();
+    // reset the form whenever navigated to /new
+    useEffect(() => {
+        if (pathname === "/profiles/new") {
+            reset(defaultValues);
+            setSubmitError(null);
+        }
+    }, [pathname, reset]);
 
-    async function onSubmit(values: ProfileFormValues) {
-        // Convert React Hook Form list objects into plain string arrays.
+    const onSubmit = async (values: ProfileFormValues) => {
+        setSubmitError(null);
+        // Convert dynamic list objects into plain string arrays.
+
         const payload = {
             ...values,
             industry_knowledge: values.industry_knowledge.map(
@@ -71,14 +86,47 @@ export function ProfileForm() {
             ),
         };
 
-        // API integration will be implemented.
-        console.log("Profile form payload:", payload);
+        try {
+            const response = await fetch("/api/profiles", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+            });
 
-        alert("Form validation successful! API integration is coming next.");
+            const result: {
+                message?: string;
+                data?: Profile;
+                error?: string;
+            } = await response.json();
 
-        // Prevent an accidental navigation before the save API exists.
-        router.refresh();
-    }
+            if (!response.ok) {
+                setSubmitError(
+                    result.error ?? "Unable to save your profile. Please try again."
+                );
+                return;
+            }
+
+            if (!result.data?.id) {
+                setSubmitError("Profile was saved, but its ID was not returned.");
+                return;
+            }
+
+            reset()
+
+            // Navigate to the newly created profile.
+            router.push(`/profiles/${result.data.id}`);
+            router.refresh();
+        } catch (error) {
+            console.error("Profile submission error:", error);
+
+            setSubmitError(
+                "Something went wrong. Please check your connection and try again."
+            );
+        }
+    };
+
 
     return (
         <form
@@ -303,13 +351,20 @@ export function ProfileForm() {
                 >
                     Cancel
                 </button>
-
+                {submitError && (
+                    <p
+                        role="alert"
+                        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                    >
+                        {submitError}
+                    </p>
+                )}
                 <button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={!isValid || isSubmitting}
+                    className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    {isSubmitting ? "Validating..." : "Validate Profile"}
+                    {isSubmitting ? "Saving profile..." : "Save profile"}
                 </button>
             </div>
         </form>
