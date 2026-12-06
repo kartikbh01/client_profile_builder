@@ -6,7 +6,7 @@ const listItemSchema = z
     .string()
     .trim()
     .min(2, "Each item must contain at least 2 characters.")
-    .max(100, "Each item cannot exceed 100 characters.")
+    .max(500, "Each item cannot exceed 100 characters.")
     .refine(
         (value) => /\p{L}/u.test(value),
         "Each item must contain at least one letter."

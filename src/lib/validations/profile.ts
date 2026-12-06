@@ -87,7 +87,7 @@ const languageSchema = z
  * Reusable dynamic list item validation.
  */
 const listItemSchema = z.object({
-    value: textSchema(2, 100, "Item"),
+    value: textSchema(2, 500, "Item"),
 });
 
 /**
