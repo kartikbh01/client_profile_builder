@@ -1,4 +1,4 @@
-
+// this component used for both profiles/[id]/edit and profiles/new
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -24,6 +24,10 @@ const inputClasses =
 const textareaClasses =
     "w-full resize-y rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none transition-colors placeholder:text-zinc-400 focus:border-zinc-200 focus:ring-2 focus:ring-zinc-100";
 
+interface ProfileFormProps {
+    initialData?: Profile;
+}
+
 const defaultValues: ProfileFormValues = {
     template: "default",
     name: "",
@@ -41,7 +45,9 @@ const defaultValues: ProfileFormValues = {
     summary: "",
 };
 
-export function ProfileForm() {
+export function ProfileForm({
+    initialData
+}: ProfileFormProps) {
     const router = useRouter();
     const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -53,15 +59,15 @@ export function ProfileForm() {
         formState: { errors, isSubmitting, isValid },
     } = useForm<ProfileFormValues>({
         resolver: zodResolver(profileFormSchema),
-        defaultValues,
+        defaultValues: getDefaultValues(initialData),
         mode: "onChange",
     });
 
     const pathname = usePathname();
     // reset the form whenever navigated to /new
     useEffect(() => {
-        if (pathname === "/profiles/new") {
-            reset(defaultValues);
+        if (!initialData && pathname === "/profiles/new") {
+            reset(getDefaultValues());
             setSubmitError(null);
         }
     }, [pathname, reset]);
@@ -87,13 +93,18 @@ export function ProfileForm() {
         };
 
         try {
-            const response = await fetch("/api/profiles", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(payload),
-            });
+            const response = await fetch(
+                initialData
+                    ? `/api/profiles/${initialData.id}`
+                    : "/api/profiles",
+                {
+                    method: initialData ? "PATCH" : "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(payload),
+                }
+            );
 
             const result: {
                 message?: string;
@@ -364,9 +375,48 @@ export function ProfileForm() {
                     disabled={!isValid || isSubmitting}
                     className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    {isSubmitting ? "Saving profile..." : "Save profile"}
+                    {isSubmitting
+                        ? initialData
+                            ? "Updating profile..."
+                            : "Saving profile..."
+                        : initialData
+                            ? "Update Profile"
+                            : "Save Profile"}
                 </button>
             </div>
         </form>
     );
 }
+
+function getDefaultValues(
+    profile?: Profile
+): ProfileFormValues {
+    return {
+        template: "default",
+        name: profile?.name ?? "",
+        role: profile?.role ?? "",
+        place: profile?.place ?? "",
+
+        industry_knowledge: profile?.industry_knowledge.map(
+            (value) => ({ value })
+        ) ?? [{ value: "" }],
+
+        languages: profile?.languages.map(
+            (value) => ({ value })
+        ) ?? [{ value: "" }],
+
+        current_role_responsibilities:
+            profile?.current_role_responsibilities ?? "",
+
+        experience_summary: profile?.experience_summary.map(
+            (value) => ({ value })
+        ) ?? [{ value: "" }],
+
+        technology_skills: profile?.technology_skills.map(
+            (value) => ({ value })
+        ) ?? [{ value: "" }],
+
+        summary: profile?.summary ?? "",
+    };
+}
+

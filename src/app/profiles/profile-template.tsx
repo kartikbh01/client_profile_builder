@@ -5,7 +5,7 @@ interface ProfileDocumentProps {
     profile: Profile;
 }
 
-export function ProfileDocument({ profile }: ProfileDocumentProps) {
+export function ProfileTemplate({ profile }: ProfileDocumentProps) {
     return (
         <article className="mx-auto w-full bg-white p-6 text-black sm:p-10">
             {/* Main three-column layout */}

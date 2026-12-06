@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import type { Profile } from "@/types/profile";
-import { ProfileDocument } from "../profile-template";
+import { ProfileTemplate } from "../profile-template";
 import { Suspense } from "react";
 
 interface ProfileDetailPageProps {
@@ -72,7 +72,7 @@ export default async function ProfileDetailPage({
 
             <div className="overflow-hidden rounded-xl border border-zinc-200 shadow-sm">
                 <Suspense fallback={<div>Loading profile...</div>}>
-                    <ProfileDocument profile={profile} />
+                    <ProfileTemplate profile={profile} />
                 </Suspense>
             </div>
         </div>
