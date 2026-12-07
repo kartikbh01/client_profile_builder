@@ -3,6 +3,35 @@ import { profileCreateSchema } from "@/lib/validations/profile-api";
 import { supabaseFetch } from "@/lib/supabase/rest";
 import type { Profile } from "@/types/profile";
 
+import type { ProfileCardData } from "@/types/profile";
+
+export async function GET() {
+    try {
+        const profiles = await supabaseFetch<ProfileCardData[]>(
+            "profiles?select=id,name,role,place,industry_knowledge,updated_at&order=created_at.desc",
+            {
+                method: "GET",
+            }
+        );
+
+        return Response.json(
+            {
+                message: "Profiles retrieved successfully.",
+                data: profiles,
+            },
+            { status: 200 }
+        );
+    } catch (error) {
+        console.error("Get profiles error:", error);
+
+        return Response.json(
+            { error: "Something went wrong while retrieving profiles." },
+            { status: 500 }
+        );
+    }
+}
+
+
 export async function POST(request: Request) {
     // 1. Parse the incoming JSON request.
     let body: unknown;

@@ -28,23 +28,6 @@ interface ProfileFormProps {
     initialData?: Profile;
 }
 
-const defaultValues: ProfileFormValues = {
-    template: "default",
-    name: "",
-    role: "",
-    place: "",
-
-    industry_knowledge: [{ value: "" }],
-    languages: [{ value: "" }],
-
-    current_role_responsibilities: "",
-
-    experience_summary: [{ value: "" }],
-    technology_skills: [{ value: "" }],
-
-    summary: "",
-};
-
 export function ProfileForm({
     initialData
 }: ProfileFormProps) {

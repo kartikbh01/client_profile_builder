@@ -11,6 +11,7 @@ import {
 } from "react-hook-form";
 
 import type { ProfileFormValues } from "@/lib/validations/profile";
+import { X } from "lucide-react";
 
 interface DynamicListFieldProps {
     control: Control<ProfileFormValues>;
@@ -92,7 +93,7 @@ export function DynamicListField({
                                     aria-label={`Remove ${label} item ${index + 1}`}
                                     className="rounded-lg border border-zinc-200 p-2.5 text-zinc-500 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
                                 >
-                                    <span aria-hidden="true">×</span>
+                                    <X size={15} />
                                 </button>
                             </div>
                         </div>

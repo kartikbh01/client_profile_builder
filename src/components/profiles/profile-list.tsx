@@ -2,14 +2,34 @@
 import Link from "next/link";
 import { FilePlus2 } from "lucide-react";
 
-import type { Profile } from "@/types/profile";
+import type { ProfileCardData } from "@/types/profile";
 import { ProfileCard } from "./profile-card";
 
-interface ProfileListProps {
-    profiles: Profile[];
+
+interface ProfilesApiResponse {
+    data?: ProfileCardData[];
+    error?: string;
+}
+async function getProfiles(): Promise<ProfileCardData[]> {
+    const appUrl = process.env.APP_URL;
+    if (!appUrl) {
+        throw new Error("APP_URL is not configured.");
+    }
+    const apiUrl = new URL("/api/profiles", appUrl);
+    const response = await fetch(apiUrl, {
+        method: "GET",
+        cache: "no-store",
+    });
+    if (!response.ok) {
+        throw new Error("Failed to retrieve profiles.");
+    }
+    const result: ProfilesApiResponse = await response.json();
+    return result.data ?? [];
 }
 
-export function ProfileList({ profiles }: ProfileListProps) {
+export async function ProfileList() {
+    const profiles = await getProfiles();
+
     if (profiles.length === 0) {
         return (
             <div className="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">

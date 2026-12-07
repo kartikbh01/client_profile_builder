@@ -14,3 +14,14 @@ export interface Profile {
     created_at: string;
     updated_at: string;
 }
+
+
+export type ProfileCardData = Pick<
+    Profile,
+    | "id"
+    | "name"
+    | "role"
+    | "place"
+    | "industry_knowledge"
+    | "updated_at"
+>;

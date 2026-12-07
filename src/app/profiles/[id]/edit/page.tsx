@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import type { Profile } from "@/types/profile";
 import { ProfileForm } from "@/components/profiles/profile-form";
+import { ArrowLeft } from "lucide-react";
 
 interface EditProfilePageProps {
     params: Promise<{ id: string }>;
@@ -56,28 +57,25 @@ export default async function EditProfilePage({
     const profile = await fetchProfile(id);
 
     return (
-        <div className="mx-auto max-w-3xl space-y-6 py-8">
-            <div className="space-y-2">
-                <Link
-                    href={`/profiles/${profile.id}`}
-                    className="text-sm font-medium text-zinc-600 hover:text-zinc-900"
-                >
-                    ← Back to Profile
-                </Link>
+        <div className="mx-auto max-w-3xl">
+            <Link
+                href={`/profiles/${profile.id}`}
+                className="mb-6 inline-flex items-center gap-2 text-sm text-zinc-500 transition-colors hover:text-zinc-900"
+            >
+                <ArrowLeft size={16} /> Back to Profile
+            </Link>
 
-                <div>
-                    <h1 className="text-2xl font-semibold text-zinc-900">
-                        Edit Profile
-                    </h1>
+            <div className="mb-8">
+                <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
+                    Edit Profile
+                </h1>
 
-                    <p className="mt-1 text-sm text-zinc-500">
-                        Update the information in your profile.
-                    </p>
-                </div>
+                <p className="mt-2 text-sm text-zinc-500">
+                    Update the information in your profile.
+                </p>
             </div>
 
             <div className="rounded-xl border border-zinc-200 bg-white p-6 sm:p-8">
-
                 <ProfileForm initialData={profile} />
             </div>
         </div>
