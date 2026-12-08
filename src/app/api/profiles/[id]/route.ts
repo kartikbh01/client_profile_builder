@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabaseFetch } from "@/lib/supabase/rest";
 import type { Profile } from "@/types/profile";
 import { profileCreateSchema } from "@/lib/validations/profile-api";
+import { revalidateTag } from "next/cache";
 
 interface RouteContext {
     params: Promise<{ id: string }>;
@@ -118,7 +119,9 @@ export async function PATCH(
                 { status: 404 }
             );
         }
-
+        // revalidate cached profiles data 
+        // revalidate "profiles" data when a new profiel is updated
+        revalidateTag("profiles", { expire: 0 });
         return Response.json(
             {
                 message: "Profile updated successfully.",
@@ -171,7 +174,9 @@ export async function DELETE(
                 { status: 404 }
             );
         }
-
+        // revalidate cached profiles data in the home page to reflect the changes.
+        // revalidate "profiles" data when a new profile is deleted
+        revalidateTag("profiles", { expire: 0 });
         return Response.json(
             { message: "Profile deleted successfully." },
             { status: 200 }

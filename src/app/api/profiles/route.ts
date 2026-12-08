@@ -2,6 +2,7 @@
 import { profileCreateSchema } from "@/lib/validations/profile-api";
 import { supabaseFetch } from "@/lib/supabase/rest";
 import type { Profile } from "@/types/profile";
+import { revalidateTag } from "next/cache";
 
 import type { ProfileCardData } from "@/types/profile";
 
@@ -71,6 +72,9 @@ export async function POST(request: Request) {
                 body: JSON.stringify(validation.data),
             }
         );
+        // revalidate cached profiles data
+        // revalidate "profiles" data when a new profiel is created
+        revalidateTag("profiles", { expire: 0 });
 
         const createdProfile = profiles[0];
 
