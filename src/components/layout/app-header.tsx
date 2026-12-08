@@ -11,7 +11,7 @@ export function AppHeader() {
                     className="flex items-center gap-2"
                     aria-label="Client Profile Builder home"
                 >
-                    <div className="flex size-9 items-center justify-center rounded-lg bg-neutral-600 text-white">
+                    <div className="flex size-9 items-center justify-center rounded-lg bg-neutral-700 text-white">
                         <FileUser size={21} />
                     </div>
 

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { Profile } from "@/types/profile";
 import { ProfileTemplate } from "../profile-template";
 import { Suspense } from "react";
+import { ArrowLeft, Download, Pencil } from "lucide-react";
 
 interface ProfileDetailPageProps {
     params: Promise<{ id: string }>;
@@ -54,21 +55,35 @@ export default async function ProfileDetailPage({
 
     return (
         <div className="space-y-6 py-8">
-            <div className="flex items-center justify-between">
+
+            <div className="flex items-center justify-between gap-4">
                 <Link
                     href="/"
-                    className="text-sm font-medium text-zinc-600 hover:text-zinc-900"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-zinc-600 transition hover:text-zinc-900"
                 >
-                    ← Back to Dashboard
+                    <ArrowLeft size={16} />
+                    Back to Dashboard
                 </Link>
 
-                <Link
-                    href={`/profiles/${profile.id}/edit`}
-                    className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
-                >
-                    Edit Profile
-                </Link>
+                <div className="flex items-center gap-3">
+                    <Link
+                        href={`/profiles/${profile.id}/edit`}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
+                    >
+                        <Pencil size={15} />
+                        Edit Profile
+                    </Link>
+
+                    <a
+                        href={`/api/profiles/${profile.id}/pdf`}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700"
+                    >
+                        <Download size={16} />
+                        Download PDF
+                    </a>
+                </div>
             </div>
+
 
             <div className="overflow-hidden rounded-xl border border-zinc-200 shadow-sm">
                 <Suspense fallback={<div>Loading profile...</div>}>
