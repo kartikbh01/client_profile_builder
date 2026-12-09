@@ -1,3 +1,4 @@
+
 export default function Loading() {
     return (
         <div
@@ -5,7 +6,12 @@ export default function Loading() {
             role="status"
             aria-label="Loading"
         >
-            <span className="animate-pulse">Loading profile...</span>
+            <div className="flex items-center gap-3">
+                <span className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                <span className="text-sm text-muted-foreground animate-pulse">
+                    Loading...
+                </span>
+            </div>
         </div>
     );
 }

@@ -1,49 +1,13 @@
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
-
-import type { Profile } from "@/types/profile";
-import { ProfileTemplate } from "../profile-template";
 import { Suspense } from "react";
 import { ArrowLeft, Download, Pencil } from "lucide-react";
 
+import { ProfileTemplate } from "../profile-template";
+import FallbackUI from "@/components/ui/fallbackUI";
+
 interface ProfileDetailPageProps {
     params: Promise<{ id: string }>;
-}
-
-interface ProfileApiResponse {
-    message?: string;
-    data?: Profile;
-    error?: string;
-}
-
-async function fetchProfile(id: string): Promise<Profile> {
-    const appUrl = process.env.APP_URL;
-
-    if (!appUrl) {
-        throw new Error("APP_URL environment variable is not configured.");
-    }
-    const apiUrl = new URL(
-        `/api/profiles/${encodeURIComponent(id)}`,
-        appUrl
-    );
-    const response = await fetch(apiUrl, {
-        method: "GET",
-        cache: "no-store",
-    });
-    console.log(response)
-    if (response.status === 404 || response.status === 400) {
-        notFound();
-    }
-    if (!response.ok) {
-        throw new Error("Failed to retrieve profile.");
-    }
-    const result: ProfileApiResponse = await response.json();
-
-    if (!result.data) {
-        throw new Error("Profile data was not returned by the API.");
-    }
-    return result.data;
 }
 
 export default async function ProfileDetailPage({
@@ -51,11 +15,8 @@ export default async function ProfileDetailPage({
 }: ProfileDetailPageProps) {
     const { id } = await params;
 
-    const profile = await fetchProfile(id);
-
     return (
         <div className="space-y-6 py-8">
-
             <div className="flex items-center justify-between gap-4">
                 <Link
                     href="/"
@@ -67,7 +28,7 @@ export default async function ProfileDetailPage({
 
                 <div className="flex items-center gap-3">
                     <Link
-                        href={`/profiles/${profile.id}/edit`}
+                        href={`/profiles/${id}/edit`}
                         className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
                     >
                         <Pencil size={15} />
@@ -75,7 +36,7 @@ export default async function ProfileDetailPage({
                     </Link>
 
                     <a
-                        href={`/api/profiles/${profile.id}/pdf`}
+                        href={`/api/profiles/${id}/pdf`}
                         className="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700"
                     >
                         <Download size={16} />
@@ -83,13 +44,11 @@ export default async function ProfileDetailPage({
                     </a>
                 </div>
             </div>
-
-
-            <div className="overflow-hidden rounded-xl border border-zinc-200 shadow-sm">
-                <Suspense fallback={<div>Loading profile...</div>}>
-                    <ProfileTemplate profile={profile} />
-                </Suspense>
-            </div>
+            <Suspense fallback={<FallbackUI text="Profile" />}>
+                {/* instead of fetching the data in this component(parent) and then passing the results to <ProfileTemplate/> (child) (doing this will make it a blocking route), fetch it from the component that actually uses that data, 
+                by doing this we can Pre-render static content like headlines and other parts as much as possible, while the dynamic content streams in as soon as it's available */}
+                <ProfileTemplate id={id} />
+            </Suspense>
         </div>
     );
 }
