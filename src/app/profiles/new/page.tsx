@@ -28,9 +28,7 @@ export default function NewProfilePage() {
             </div>
 
             {/* Form container */}
-            <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-8">
-                <ProfileForm />
-            </div>
+            <ProfileForm />
         </div>
     );
 }
