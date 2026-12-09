@@ -1,10 +1,9 @@
 
-import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import type { Profile } from "@/types/profile";
 import { ProfileForm } from "@/components/profiles/profile-form";
-import { ArrowLeft } from "lucide-react";
+import { BackButton } from "../../components/navigateBack";
+import { notFound } from "next/navigation";
 
 interface EditProfilePageProps {
     params: Promise<{ id: string }>;
@@ -58,12 +57,7 @@ export default async function EditProfilePage({
 
     return (
         <div className="mx-auto max-w-3xl">
-            <Link
-                href={`/profiles/${profile.id}`}
-                className="mb-6 inline-flex items-center gap-2 text-sm text-zinc-500 transition-colors hover:text-zinc-900"
-            >
-                <ArrowLeft size={16} /> Back to Profile
-            </Link>
+            <BackButton />
 
             <div className="mb-8">
                 <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
