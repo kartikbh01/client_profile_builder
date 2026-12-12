@@ -21,7 +21,7 @@ export default function RootLayout({
 }: Readonly<RootLayoutProps>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-gray-50 antialiased">
+      <body className="min-h-screen bg-zinc-50 antialiased">
         <AppHeader />
         <main className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
           {children}

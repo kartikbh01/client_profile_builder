@@ -9,7 +9,7 @@ import type { ProfileCardData } from "@/types/profile";
 export async function GET() {
     try {
         const profiles = await supabaseFetch<ProfileCardData[]>(
-            "profiles?select=id,name,role,place,industry_knowledge,updated_at&order=created_at.desc",
+            "profiles?select=id,name,role,place,template,updated_at&order=created_at.desc",
             {
                 method: "GET",
             }
