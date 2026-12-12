@@ -3,7 +3,7 @@ import React from "react";
 import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 import { z } from "zod";
 
-import ProfilePdfDocument from "@/components/profiles/profile-pdf-document";
+import ProfilePdfDocument from "@/app/profiles/pdf/profile-pdf-document";
 import { supabaseFetch } from "@/lib/supabase/rest";
 import type { Profile } from "@/types/profile";
 
