@@ -1,6 +1,6 @@
 
 
-import { ProfileForm } from "@/components/profiles/profile-form";
+import { ProfileForm } from "@/app/profiles/forms/profile-form";
 import { BackButton } from "../../components/navigateBack";
 import { fetchProfile } from "../../../../lib/data-fetching-functions/fetchProfile";
 import { Suspense } from "react";

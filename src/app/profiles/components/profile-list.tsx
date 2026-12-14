@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { FilePlus2 } from "lucide-react";
 
-import { fetchProfiles } from "@/lib/data-fetching-functions/fetchProfiles";
 import { ProfileCard } from "./profile-card";
+import { fetchProfiles } from "@/lib/data-fetching-functions/fetchProfiles";
 
 export async function ProfileList() {
     const profiles = await fetchProfiles();
