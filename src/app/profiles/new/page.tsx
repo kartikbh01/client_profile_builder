@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import { ProfileForm } from "@/components/profiles/profile-form";
+import { ProfileForm } from "@/app/profiles/forms/profile-form";
 
 export default function NewProfilePage() {
     return (

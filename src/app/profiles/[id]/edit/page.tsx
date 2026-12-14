@@ -1,10 +1,10 @@
 
 
-import { ProfileForm } from "@/components/profiles/profile-form";
+import { ProfileForm } from "@/app/profiles/forms/profile-form";
 import { BackButton } from "../../components/navigateBack";
-import { fetchProfile } from "../../../../lib/data-fetching-functions/fetchProfile";
 import { Suspense } from "react";
 import FallbackUI from "@/components/ui/fallbackUI";
+import { fetchProfile } from "@/lib/data-fetching-functions/fetchProfile";
 
 interface EditProfilePageProps {
     params: Promise<{ id: string }>;
@@ -29,8 +29,9 @@ export default async function EditProfilePage({
             </div>
             <Suspense fallback={<FallbackUI text="profile" />}>
 
-                {fetchProfile(id).then(profile =>
-                    <ProfileForm initialData={profile} />
+                {fetchProfile(id).then(profile => {
+                    return <ProfileForm initialData={profile} />
+                }
                 )}
             </Suspense>
         </div>

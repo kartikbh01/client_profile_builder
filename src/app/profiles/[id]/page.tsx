@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, Download, Pencil } from "lucide-react";
 
-import { ProfileTemplate } from "../profile-template";
+import { ProfileTemplate } from "../templates/profile-template";
 import FallbackUI from "@/components/ui/fallbackUI";
 
 interface ProfileDetailPageProps {

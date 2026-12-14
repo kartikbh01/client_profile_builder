@@ -1,10 +1,9 @@
 
-import { ProfileList } from "@/components/profiles/profile-list";
 import FallbackUI from "@/components/ui/fallbackUI";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-
+import { ProfileList } from "./profiles/components/profile-list";
 
 export default function HomePage() {
     return (
@@ -26,7 +25,7 @@ export default function HomePage() {
                     Create New Profile
                 </Link>
             </div>
-            <Suspense fallback={<FallbackUI text="Profiles" />}> 
+            <Suspense fallback={<FallbackUI text="Profiles" />}>
                 {/* instead of fetching the data in this component(parent) and then passing the results to <ProfileList/> (doing this will make it a blocking route) , fetch it from the component that actually uses that data, 
                 by doing this we can Pre-render static content like headlines and other parts as much as possible, while the dynamic content streams in as soon as it's available */}
                 <ProfileList />

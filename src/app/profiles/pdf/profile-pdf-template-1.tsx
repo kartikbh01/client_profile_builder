@@ -8,13 +8,12 @@ import {
     Font,
 } from "@react-pdf/renderer";
 
-import type { Profile } from "@/types/profile";
+import type { Template1Profile } from "@/types/profile";
 
 const BLUE = "#42688E";
 const TEXT = "#171717";
 const SUMMARY_BACKGROUND = "#E5E5E5";
 
-// Prevent automatic word hyphenation.
 Font.registerHyphenationCallback((word) => [word]);
 
 const styles = StyleSheet.create({
@@ -28,31 +27,25 @@ const styles = StyleSheet.create({
         color: TEXT,
         backgroundColor: "#FFFFFF",
     },
-
     columns: {
         flexDirection: "row",
         alignItems: "flex-start",
         width: "100%",
         columnGap: 12,
     },
-
     leftColumn: {
         width: "21%",
         flexShrink: 0,
         alignItems: "flex-start",
     },
-
     middleColumn: {
         width: "58%",
         flexShrink: 0,
     },
-
     rightColumn: {
         width: "18%",
         flexShrink: 0,
     },
-
-    // Left column: profile details
     name: {
         width: "100%",
         fontSize: 15,
@@ -61,7 +54,6 @@ const styles = StyleSheet.create({
         textAlign: "left",
         marginBottom: 7,
     },
-
     role: {
         width: "100%",
         fontSize: 9,
@@ -70,18 +62,15 @@ const styles = StyleSheet.create({
         lineHeight: 1.4,
         marginBottom: 12,
     },
-
     place: {
         width: "100%",
         fontSize: 9.5,
         textAlign: "left",
         marginBottom: 17,
     },
-
     section: {
         marginBottom: 9,
     },
-
     sectionTitle: {
         fontSize: 11,
         fontWeight: "bold",
@@ -89,7 +78,6 @@ const styles = StyleSheet.create({
         marginBottom: 7,
         lineHeight: 1.3,
     },
-
     leftSectionTitle: {
         width: "100%",
         fontSize: 10.5,
@@ -97,7 +85,6 @@ const styles = StyleSheet.create({
         lineHeight: 1.35,
         marginBottom: 8,
     },
-
     leftListItem: {
         width: "100%",
         fontSize: 9,
@@ -105,36 +92,28 @@ const styles = StyleSheet.create({
         textAlign: "left",
         marginBottom: 2,
     },
-
-    // Middle and right columns
     paragraph: {
         fontSize: 9.5,
         lineHeight: 1.4,
         textAlign: "left",
     },
-
     bulletList: {
         gap: 3,
     },
-
     bulletRow: {
         flexDirection: "row",
         alignItems: "flex-start",
     },
-
     bullet: {
         width: 9,
         fontSize: 10,
         lineHeight: 1.35,
     },
-
     bulletText: {
         flex: 1,
         fontSize: 9.5,
         lineHeight: 1.35,
     },
-
-    // Full-width summary
     summary: {
         marginTop: 12,
         marginLeft: 25,
@@ -143,7 +122,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         backgroundColor: SUMMARY_BACKGROUND,
     },
-
     summaryTitle: {
         fontSize: 11,
         fontWeight: "bold",
@@ -152,7 +130,6 @@ const styles = StyleSheet.create({
     },
 });
 
-// Bullet list for experience and technology skills.
 function BulletList({ items }: { items: string[] }) {
     return (
         <View style={styles.bulletList}>
@@ -166,15 +143,11 @@ function BulletList({ items }: { items: string[] }) {
     );
 }
 
-// Left-aligned list for industry knowledge and languages.
 function LeftAlignedList({ items }: { items: string[] }) {
     return (
         <View style={{ width: "100%" }}>
             {items.map((item, index) => (
-                <Text
-                    key={`${index}-${item}`}
-                    style={styles.leftListItem}
-                >
+                <Text key={`${index}-${item}`} style={styles.leftListItem}>
                     {item}
                 </Text>
             ))}
@@ -182,36 +155,25 @@ function LeftAlignedList({ items }: { items: string[] }) {
     );
 }
 
-export default function ProfilePdfDocument({
+export default function ProfilePdfTemplate1({
     profile,
 }: {
-    profile: Profile;
+    profile: Template1Profile;
 }) {
+    const data = profile.template_data;
+
     return (
         <Document>
-            <Page
-                size="A4"
-                orientation="landscape"
-                style={styles.page}
-            >
-                {/* Three-column content */}
+            <Page size="A4" orientation="landscape" style={styles.page}>
                 <View style={styles.columns}>
-
-                    {/* Left column */}
                     <View style={styles.leftColumn}>
                         <Text style={styles.name}>
                             {profile.name.toUpperCase()}
                         </Text>
 
-                        <Text style={styles.role}>
-                            {profile.role}
-                        </Text>
+                        <Text style={styles.role}>{profile.role}</Text>
+                        <Text style={styles.place}>{profile.place}</Text>
 
-                        <Text style={styles.place}>
-                            {profile.place}
-                        </Text>
-
-                        {/* Industry knowledge */}
                         <View style={[styles.section, { width: "100%" }]}>
                             <Text
                                 style={[
@@ -223,18 +185,14 @@ export default function ProfilePdfDocument({
                             </Text>
 
                             <LeftAlignedList
-                                items={profile.industry_knowledge}
+                                items={data.industry_knowledge}
                             />
                         </View>
 
-                        {/* Languages */}
                         <View
                             style={[
                                 styles.section,
-                                {
-                                    width: "100%",
-                                    marginTop: 8,
-                                },
+                                { width: "100%", marginTop: 8 },
                             ]}
                         >
                             <Text
@@ -246,13 +204,10 @@ export default function ProfilePdfDocument({
                                 Languages:
                             </Text>
 
-                            <LeftAlignedList
-                                items={profile.languages}
-                            />
+                            <LeftAlignedList items={data.languages} />
                         </View>
                     </View>
 
-                    {/* Middle column */}
                     <View style={styles.middleColumn}>
                         <View style={styles.section}>
                             <Text style={styles.sectionTitle}>
@@ -260,7 +215,7 @@ export default function ProfilePdfDocument({
                             </Text>
 
                             <Text style={styles.paragraph}>
-                                {profile.current_role_responsibilities}
+                                {data.current_role_responsibilities}
                             </Text>
                         </View>
 
@@ -269,35 +224,25 @@ export default function ProfilePdfDocument({
                                 Summary of Experience
                             </Text>
 
-                            <BulletList
-                                items={profile.experience_summary}
-                            />
+                            <BulletList items={data.experience_summary} />
                         </View>
                     </View>
 
-                    {/* Right column */}
                     <View style={styles.rightColumn}>
                         <View style={styles.section}>
                             <Text style={styles.sectionTitle}>
                                 Technology Skills
                             </Text>
 
-                            <BulletList
-                                items={profile.technology_skills}
-                            />
+                            <BulletList items={data.technology_skills} />
                         </View>
                     </View>
                 </View>
 
-                {/* Full-width summary */}
                 <View style={styles.summary}>
-                    <Text style={styles.summaryTitle}>
-                        Summary:
-                    </Text>
+                    <Text style={styles.summaryTitle}>Summary:</Text>
 
-                    <Text style={styles.paragraph}>
-                        {profile.summary}
-                    </Text>
+                    <Text style={styles.paragraph}>{data.summary}</Text>
                 </View>
             </Page>
         </Document>
