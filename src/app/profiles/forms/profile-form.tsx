@@ -1,5 +1,5 @@
 // this is a re-usable component for the routes "/profiles/new" and "/profiles/[id]/edit"
-// based on user selected template, it conditionally renders the corresponding form fields.
+// The create page supplies the selected template. Editing uses the stored template.
 
 "use client";
 
@@ -16,21 +16,18 @@ import {
 
 import type { Profile } from "@/types/profile";
 import type { ProfileTemplateId } from "@/types/profile";
+import { PROFILE_TEMPLATE_LABELS } from "@/types/profile";
 
 import { CommonProfileFields } from "@/app/profiles/forms/common-profile-fields";
 import { Template1Form } from "@/app/profiles/forms/template-1-form";
 import { Template2Form } from "@/app/profiles/forms/template-2-form";
-import { FormField } from "@/app/profiles/forms/form-field";
 
 type Template1FormValues = z.infer<typeof template1ProfileApiSchema>;
 type Template2FormValues = z.infer<typeof template2ProfileApiSchema>;
 
-interface ProfileFormProps {
-    initialData?: Profile;
-}
-
-const inputClasses =
-    "w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none transition-colors placeholder:text-zinc-400 focus:border-zinc-200 focus:ring-2 focus:ring-zinc-100";
+type ProfileFormProps =
+    | { initialData: Profile; template?: never }
+    | { initialData?: never; template: ProfileTemplateId };
 
 // 1. in "profiles/new" this function returns empty template-1 form fields.
 // 2. in "profiles/[id]/edit" this function gets "profile" data of the selected profile
@@ -105,13 +102,11 @@ function getTemplate2Defaults(
 }
 
 // "initialData" is optional here, so that it can be used for both "/profiles/new" and "/profiles/[id]/edit"
-export function ProfileForm({ initialData }: ProfileFormProps) {
+export function ProfileForm({ initialData, template }: ProfileFormProps) {
     const router = useRouter();
     const pathname = usePathname();
 
-    const [activeTemplate, setActiveTemplate] = useState<ProfileTemplateId>(
-        initialData?.template ?? "template-1",
-    ); // default: "template-1"
+    const activeTemplate = initialData ? initialData.template : template;
     const [submitError, setSubmitError] = useState<string | null>(null);
 
 
@@ -220,39 +215,9 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                 noValidate
                 className="space-y-10"
             >
-                {/* Template selector */}
-                <section className="space-y-5">
-                    <div>
-                        <h2 className="text-base font-semibold text-zinc-900">
-                            Template
-                        </h2>
-                        <p className="mt-1 text-sm text-zinc-500">
-                            Choose the profile layout.
-                        </p>
-                    </div>
-
-                    <FormField label="Profile template" htmlFor="template">
-                        <select
-                            id="template"
-                            value={activeTemplate}
-                            disabled={isEditMode} // in editing mode, existing template cannot be changed since they both have completely different structure
-                            onChange={(event) => {
-                                setActiveTemplate(event.target.value as ProfileTemplateId);
-                                setSubmitError(null);
-                            }}
-                            className={inputClasses}
-                        >
-                            <option value="template-1">Template 1</option>
-                            <option value="template-2">Template 2</option>
-                        </select>
-                    </FormField>
-
-                    {isEditMode && (
-                        <p className="text-xs text-zinc-500">
-                            The template cannot be changed after a profile has been created.
-                        </p>
-                    )}
-                </section>
+                <p className="text-sm font-medium text-zinc-700">
+                    {PROFILE_TEMPLATE_LABELS[activeTemplate]}
+                </p>
 
                 {activeTemplate === "template-1" ? (
                     <>

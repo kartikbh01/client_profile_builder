@@ -1,10 +1,28 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { ProfileForm } from "@/app/profiles/forms/profile-form";
+import FallbackUI from "@/components/ui/fallbackUI";
+import { PROFILE_TEMPLATES } from "@/types/profile";
 
-export default function NewProfilePage() {
+interface NewProfilePageProps {
+    searchParams: Promise<{ template?: string | string[] }>;
+}
+
+async function NewProfileForm({ searchParams }: NewProfilePageProps) {
+    const { template } = await searchParams;
+
+    if (template !== PROFILE_TEMPLATES.TEMPLATE_1 && template !== PROFILE_TEMPLATES.TEMPLATE_2) {
+        redirect(`/profiles/new?template=${PROFILE_TEMPLATES.TEMPLATE_1}`);
+    }
+
+    return <ProfileForm key={template} template={template} />;
+}
+
+export default function NewProfilePage({ searchParams }: NewProfilePageProps) {
     return (
         <div className="mx-auto max-w-3xl">
             {/* Back navigation */}
@@ -27,8 +45,9 @@ export default function NewProfilePage() {
                 </p>
             </div>
 
-            {/* Form container */}
-            <ProfileForm />
+            <Suspense fallback={<FallbackUI text="profile form" />}>
+                <NewProfileForm searchParams={searchParams} />
+            </Suspense>
         </div>
     );
 }

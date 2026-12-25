@@ -1,8 +1,7 @@
 
 import FallbackUI from "@/components/ui/fallbackUI";
-import { Plus } from "lucide-react";
-import Link from "next/link";
 import { Suspense } from "react";
+import { CreateProfileButton } from "./profiles/components/create-profile-button";
 import { ProfileList } from "./profiles/components/profile-list";
 
 export default function HomePage() {
@@ -17,13 +16,7 @@ export default function HomePage() {
                         Create and manage your client profiles.
                     </p>
                 </div>
-                <Link
-                    href="/profiles/new"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-700"
-                >
-                    <Plus size={18} />
-                    Create New Profile
-                </Link>
+                <CreateProfileButton />
             </div>
             <Suspense fallback={<FallbackUI text="Profiles" />}>
                 {/* instead of fetching the data in this component(parent) and then passing the results to <ProfileList/> (doing this will make it a blocking route) , fetch it from the component that actually uses that data, 
